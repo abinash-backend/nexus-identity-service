@@ -4,6 +4,7 @@ import com.nexus.identity.entity.Role;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -12,7 +13,7 @@ import java.time.LocalDateTime;
 @Builder
 public class UserResponse {
 
-    private Long id;
+    private UUID id;
 
     private String email;
 

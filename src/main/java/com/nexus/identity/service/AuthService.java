@@ -87,7 +87,7 @@ public class AuthService {
                         .build();
 
         String accessToken =
-                jwtService.generateAccessToken(userDetails);
+                jwtService.generateAccessToken(user);
 
         String refreshTokenValue =
                 jwtService.generateRefreshToken(userDetails);
@@ -147,7 +147,7 @@ public class AuthService {
                         .build();
 
         String accessToken =
-                jwtService.generateAccessToken(userDetails);
+                jwtService.generateAccessToken(user);
 
         return AuthResponse.builder()
                 .accessToken(accessToken)

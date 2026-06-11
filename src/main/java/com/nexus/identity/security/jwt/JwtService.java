@@ -1,6 +1,7 @@
 package com.nexus.identity.security.jwt;
 
 import com.nexus.identity.config.JwtProperties;
+import com.nexus.identity.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -19,10 +20,12 @@ public class JwtService {
 
     private final JwtProperties jwtProperties;
 
-    public String generateAccessToken(UserDetails userDetails) {
+    public String generateAccessToken(User user) {
 
         return Jwts.builder()
-                .subject(userDetails.getUsername())
+                .subject(user.getEmail())
+                .claim("userId", user.getId().toString())
+                .claim("role", user.getRole().name())
                 .issuedAt(new Date())
                 .expiration(
                         new Date(
@@ -51,6 +54,16 @@ public class JwtService {
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+
+    public String extractUserId(String token) {
+        return extractAllClaims(token)
+                .get("userId", String.class);
+    }
+
+    public String extractRole(String token) {
+        return extractAllClaims(token)
+                .get("role", String.class);
     }
 
     public boolean isTokenValid(
