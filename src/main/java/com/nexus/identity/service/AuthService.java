@@ -8,8 +8,11 @@ import com.nexus.identity.dto.response.AuthResponse;
 import com.nexus.identity.entity.RefreshToken;
 import com.nexus.identity.entity.Role;
 import com.nexus.identity.entity.User;
+import com.nexus.identity.event.UserLoggedInEvent;
+import com.nexus.identity.event.UserRegisteredEvent;
 import com.nexus.identity.exception.BadRequestException;
 import com.nexus.identity.exception.ResourceNotFoundException;
+import com.nexus.identity.producer.UserEventProducer;
 import com.nexus.identity.repository.RefreshTokenRepository;
 import com.nexus.identity.repository.UserRepository;
 import com.nexus.identity.security.jwt.JwtService;
@@ -23,6 +26,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
+import java.time.Instant;
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -33,6 +39,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserEventProducer userEventProducer;
 
     public ApiResponse register(RegisterRequest request) {
 
@@ -55,7 +62,16 @@ public class AuthService {
                 .updatedAt(LocalDateTime.now())
                 .build();
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        userEventProducer.publishUserRegisteredEvent(
+                new UserRegisteredEvent(
+                        UUID.randomUUID().toString(),
+                        savedUser.getId().toString(),
+                        savedUser.getEmail(),
+                        Instant.now()
+                )
+        );
 
         return ApiResponse.builder()
                 .message("User registered successfully")
@@ -101,6 +117,15 @@ public class AuthService {
                 .build();
 
         refreshTokenRepository.save(refreshToken);
+
+        userEventProducer.publishUserLoggedInEvent(
+                new UserLoggedInEvent(
+                        UUID.randomUUID().toString(),
+                        user.getId().toString(),
+                        user.getEmail(),
+                        Instant.now()
+                )
+        );
 
         return AuthResponse.builder()
                 .accessToken(accessToken)

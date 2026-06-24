@@ -1,9 +1,15 @@
 server:
-  port: 8088
+  port: 8081
 
 spring:
   application:
-    name: identity-service
+    name: IDENTITY-SERVICE
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
   jackson:
     time-zone: Asia/Kolkata
@@ -28,6 +34,14 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+eureka:
+  instance:
+    prefer-ip-address: true
+
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
 
 logging:
   level:
